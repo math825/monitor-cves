@@ -19,9 +19,9 @@ Monitor de vulnerabilidades em Python: busca CVEs em uma API pública, filtra po
 - [x] Estrutura inicial do repositório
 - [x] Buscar dados da API (`requests`, JSON)
 - [x] Organizar em funções com tratamento de erros
-- [ ] Filtrar e ordenar por gravidade e produto
-- [ ] Salvar resultados em CSV/JSON
-- [ ] Automatizar com aviso por e-mail ou Telegram
+- [x] Filtrar e ordenar por gravidade e produto
+- [x] Salvar resultados em CSV/JSON
+- [x] Automatizar com aviso por e-mail ou Telegram
 - [ ] Armazenar em banco de dados (SQLite)
 - [ ] Painel web (Flask/FastAPI + HTML/CSS/JS)
 - [ ] Testes (`pytest`), documentação final e deploy

@@ -2,13 +2,14 @@ import csv
 import json
 import os  
 import requests
+import sqlite3
 from datetime import datetime, timedelta
 from dotenv import load_dotenv  
 
 load_dotenv()  
 
 URL = "https://services.nvd.nist.gov/rest/json/cves/2.0"
-
+ARQUIVO_BANCO = "cves.db"
 
 def buscar_cves(quantidade, severidade=None, dias=None, palavra=None):
     parametros = {"resultsPerPage": quantidade}
@@ -89,6 +90,42 @@ def salvar_json(lista, nome_arquivo):
     with open(nome_arquivo, "w", encoding="utf-8") as arquivo:
         json.dump(lista, arquivo, ensure_ascii=False, indent=2)
 
+def criar_tabela():
+    conexao = sqlite3.connect(ARQUIVO_BANCO)
+    cursor = conexao.cursor()
+    cursor.execute("""
+        CREATE TABLE IF NOT EXISTS cves (
+            id TEXT PRIMARY KEY,
+            descricao TEXT,
+            nota REAL,
+            severidade TEXT,
+            data_encontrado TEXT
+        )
+    """)
+    conexao.commit()
+    conexao.close()
+
+def salvar_no_banco(lista):
+    conexao = sqlite3.connect(ARQUIVO_BANCO)
+    cursor = conexao.cursor()
+    hoje = datetime.now().strftime("%Y-%m-%d")
+    novos = []
+
+    for cve in lista:
+        cursor.execute(
+            """
+            INSERT OR IGNORE INTO cves
+            (id, descricao, nota, severidade, data_encontrado)
+            VALUES (?, ?, ?, ?, ?)
+            """,
+            (cve["id"], cve["descricao"], cve["nota"], cve["severidade"], hoje),
+        )
+        if cursor.rowcount == 1:
+            novos.append(cve)
+
+    conexao.commit()
+    conexao.close()
+    return novos
 
 def enviar_aviso(mensagem):
     token = os.getenv("TELEGRAM_TOKEN")
@@ -111,7 +148,6 @@ def enviar_aviso(mensagem):
         print(erro.response.text)
     except requests.exceptions.RequestException as erro:
         print(f"Erro ao enviar aviso: {type(erro).__name__}")
-# NOVO (passo 5)
 def montar_mensagem(lista, limite=10):
     if not lista:
         return "Monitor de CVEs: nenhum CVE encontrado hoje."
@@ -153,7 +189,11 @@ def main():
     salvar_json(filtrados, f"cves_{data_hoje}.json")
     print(f"Arquivos salvos: cves_{data_hoje}.csv e cves_{data_hoje}.json")
 
-    enviar_aviso(montar_mensagem(filtrados))
+    criar_tabela()
+    novos = salvar_no_banco(filtrados)
+    print(f"{len(novos)} CVEs novos salvos no banco")
+
+    enviar_aviso(montar_mensagem(novos))
 
 
 if __name__ == "__main__":
