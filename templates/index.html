@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Monitor de CVEs</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <h1>Monitor de CVEs</h1>
+    <p>{{ cves|length }} vulnerabilidades no banco</p>
+
+    <table>
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Nota</th>
+                <th>Severidade</th>
+                <th>Descrição</th>
+                <th>Encontrado em</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for cve in cves %}
+            <tr>
+                <td>{{ cve.id }}</td>
+                <td>{{ cve.nota }}</td>
+                <td>{{ cve.severidade }}</td>
+                <td>{{ cve.descricao[:150] }}</td>
+                <td>{{ cve.data_encontrado }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</body>
+</html>
